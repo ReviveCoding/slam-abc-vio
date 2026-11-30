@@ -1,0 +1,6 @@
+* text=auto eol=lf
+G9_VIO_E7/** -text
+G9_VIO_E8/** -text
+evidence/*.csv -text whitespace=trailing-space,space-before-tab,cr-at-eol
+G9_VIO_E8/windows_checks/*.json whitespace=trailing-space,space-before-tab,cr-at-eol
+G9_VIO_E8/windows_same_inputs/*.json whitespace=trailing-space,space-before-tab,cr-at-eol

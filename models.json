@@ -1,0 +1,44 @@
+{
+  "training_track_count": 1800,
+  "eligible_sampled_tracks": 7313,
+  "models": {
+    "global": [
+      -5.008349257472508,
+      0.0,
+      0.0
+    ],
+    "rule": [
+      -4.809347075668268,
+      -0.35,
+      -0.2
+    ],
+    "learned": [
+      -4.453010148503305,
+      -1.2342840429230304,
+      -0.3598761617016124
+    ]
+  },
+  "fit": {
+    "global": {
+      "nll": -3.543116681823275,
+      "iterations": 3,
+      "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL"
+    },
+    "rule": {
+      "nll": -3.748651803085902,
+      "iterations": 4,
+      "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL"
+    },
+    "learned": {
+      "nll": -3.9508585794817717,
+      "iterations": 11,
+      "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL"
+    }
+  },
+  "sigma_bounds": [
+    0.0004,
+    0.07
+  ],
+  "optimizer": "L-BFGS-B analytic gradient, per effective projected residual dimension",
+  "training": "V1_01_easy only"
+}

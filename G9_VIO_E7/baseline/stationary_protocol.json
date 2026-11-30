@@ -1,0 +1,19 @@
+{
+  "stage": "E3 startup zero-velocity observation",
+  "frozen_before_candidate_flights": true,
+  "motivation": "On diagnostic V2_01 the early native drift builds before appreciable displacement. V2_01 has been seen and cannot serve as a fresh holdout.",
+  "sources": ["stereo track coordinates and IDs", "IMU angular rate and accelerometer through current timestamp", "native 200-sample initialization bias and gravity norm"],
+  "block_ns": 250000000,
+  "min_tracks": 20,
+  "max_flow_px": 2.0,
+  "max_mean_gyro_rad_s": 0.03,
+  "max_gravity_difference_m_s2": 0.25,
+  "velocity_sd_m_s": 0.03,
+  "release_after_nonqualifying_blocks": 2,
+  "algorithm": "Starting with the first IMU-initialized camera frame, compare the earliest and current images at the nearest nominal 250 ms block boundary (within 10 ms). For shared tracks take the median of the larger left/right displacement in focal-scaled undistorted pixels. Filter camera endpoints and arriving IMU once per nonoverlapping block. Append one zero-world-velocity measurement after both visual phases when all four thresholds pass. No observation on an ineligible block. After two consecutive nonqualifying blocks permanently release for this flight.",
+  "arms": "original gate held fixed. Cross native / frozen E1 global visual weighting with startup observation off / on. Native vision: E1 native through feature_jacobian/gate and update. Global vision: E1 projected and whitened weighting with native gate. Update H on the three existing world-velocity state components, R=(0.03 m/s)^2 I.",
+  "sequences": {"V1_01_easy":"development / regression", "V2_01_easy":"reused diagnostic flight", "V2_02_medium":"prespecified untouched flight for transfer; use the whole available sequence, even if results deteriorate"},
+  "selection": "Global weighting + native gate is the E1 comparator for deployment. For positive transfer require reduced trajectory position RMSE and 1-second relative position RMSE with no worsening in attitude RMSE or quality-failure duration on fresh V2_02. Record all cells. Improvements on V2_01 alone warrant exploratory status only.",
+  "metrics": ["all-frame Vicon position and attitude RMSE", "1-second relative translation and rotation RMSE", "quality failure seconds, onsets, recovery, resets", "native visual gate counts", "reference displacement/speed during stationary decisions only as a retrospective diagnostic", "backend wall time and frame p95"],
+  "threshold_policy": "Fixed engineering thresholds. No tuning, retraining, or model selection on fresh trajectory. Same detector in both visual weighting arms."
+}

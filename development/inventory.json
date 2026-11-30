@@ -1,0 +1,148 @@
+{
+  "as_of": "2026-11-27",
+  "status": "metadata_inventory_only",
+  "code_head": "30b3898c7f4913204029ac1407eb634ae409c2fd",
+  "datasets": [
+    {
+      "sequence": "MH_01_easy",
+      "role": "development",
+      "metadata": "G9_VIO_E8/development_data/MH_01_easy.json",
+      "metadata_sha256": "5055a3570ce6402f11c595808cf31da3ad0680cbe6250f970d222a8c93ea264c",
+      "local_cache_candidate": "G9_VIO_E8/development_data/MH_01_easy.npz",
+      "recorded_cache_sha256": "23875a80546a5645f779d65d791e2e9c9bb506e234c6f12d49a3ba1a02155a90",
+      "recorded_archive_sha256": "5f4ecbc563e7bf04950efab76fc3b14e126d4c91a1dd1134c33124fe18a4bfc6",
+      "recorded_seed": 41,
+      "asset_bytes_verified": false
+    },
+    {
+      "sequence": "MH_03_medium",
+      "role": "development",
+      "metadata": "G9_VIO_E8/development_data/MH_03_medium.json",
+      "metadata_sha256": "d55b18cbb9b1c4a5bac94b93baf72dc44b3a398d2246db81e4422a36a958971b",
+      "local_cache_candidate": "G9_VIO_E8/development_data/MH_03_medium.npz",
+      "recorded_cache_sha256": "a97681757cd3de03528d82f540658a6ea79c73b96a0bdc5b42beee6497b22e58",
+      "recorded_archive_sha256": "0f1707dfd6c9cda2c38302f4f7a47abb9a01a622a515dcbd6863730f0990f442",
+      "recorded_seed": 41,
+      "asset_bytes_verified": false
+    },
+    {
+      "sequence": "MH_04_difficult",
+      "role": "development",
+      "metadata": "G9_VIO_E8/development_data/MH_04_difficult.json",
+      "metadata_sha256": "f7c8944e9c9980aa46feb0f9db48ca81764dfeb94e5b6919ee06f7076ec18a0d",
+      "local_cache_candidate": "G9_VIO_E8/development_data/MH_04_difficult.npz",
+      "recorded_cache_sha256": "83e1995774ff493267463eb75ebd2f79247412515acb63e00472c28de5c5c7f9",
+      "recorded_archive_sha256": "b1a73e16ee8c7ce275844af3f06c7ecf647171e78983f903fd1fb1c47866bd3d",
+      "recorded_seed": 41,
+      "asset_bytes_verified": false
+    },
+    {
+      "sequence": "V1_01_easy",
+      "role": "development",
+      "metadata": "G9_VIO_E8/development_data/V1_01_easy.json",
+      "metadata_sha256": "7908c4123a72d1822633a607c4561ea6c70a59e3363556cc85c1892441314be2",
+      "local_cache_candidate": "G9_VIO_E8/development_data/V1_01_easy.npz",
+      "recorded_cache_sha256": "1f5cf0d2dcbb7bc8ff142f619d8f3afd99e05488029b905f43096aa851537086",
+      "recorded_archive_sha256": "a920fe5b5e69a6ad19b32f1cfaf90ac2f59d45dfd1ca18cc9722e07684ba45fa",
+      "recorded_seed": 41,
+      "asset_bytes_verified": false
+    },
+    {
+      "sequence": "V1_02_medium",
+      "role": "development",
+      "metadata": "G9_VIO_E8/development_data/V1_02_medium.json",
+      "metadata_sha256": "ce100e9cadcf22e7e7686241785f1b80ba7441728c804207bbcd23a91fc1c7a1",
+      "local_cache_candidate": "G9_VIO_E8/development_data/V1_02_medium.npz",
+      "recorded_cache_sha256": "32cf9303aad6d6082b01401fc313f39f84c800a0d0304258aa3932ce1aec979b",
+      "recorded_archive_sha256": "0cf5d44baf7aac5d6d705dfb6c5abdd097139bc95aa252dc0c00c66d479ebfc2",
+      "recorded_seed": 41,
+      "asset_bytes_verified": false
+    },
+    {
+      "sequence": "V1_03_difficult",
+      "role": "development",
+      "metadata": "G9_VIO_E8/development_data/V1_03_difficult.json",
+      "metadata_sha256": "4d1747472c88b4fefffe8a6aab995490c89503e3b9c2bedf39d1e7a8d55b2b9d",
+      "local_cache_candidate": "G9_VIO_E8/development_data/V1_03_difficult.npz",
+      "recorded_cache_sha256": "c2201a6d44b70ec480b0fde70deb84946834842a25470814a7284841f2f46fa1",
+      "recorded_archive_sha256": "3a29beda3c9467dcab08bfa181ed924c3397c2bdb3a780baaef6eb12955d82a4",
+      "recorded_seed": 41,
+      "asset_bytes_verified": false
+    },
+    {
+      "sequence": "V2_01_easy",
+      "role": "development",
+      "metadata": "G9_VIO_E8/development_data/V2_01_easy.json",
+      "metadata_sha256": "a3c2f4c148ed3122910e5ec2d90926fec8eabba35bed066bf7b039957a67eacd",
+      "local_cache_candidate": "G9_VIO_E8/development_data/V2_01_easy.npz",
+      "recorded_cache_sha256": "87fb99b09cee8a76edd7b9b6d816731c6512af577ddf305d883ae4b81156a2bf",
+      "recorded_archive_sha256": "06875e7591a883c7bfadc4604c41dce4837a475fe272e0337650141bc9530262",
+      "recorded_seed": 41,
+      "asset_bytes_verified": false
+    },
+    {
+      "sequence": "V2_02_medium",
+      "role": "development",
+      "metadata": "G9_VIO_E8/development_data/V2_02_medium.json",
+      "metadata_sha256": "916a78b4f4e93c96bc01327d9cba6fc391417f680efd2653b045cf0f224ea5d9",
+      "local_cache_candidate": "G9_VIO_E8/development_data/V2_02_medium.npz",
+      "recorded_cache_sha256": "f6143f81cb2100f43803bc4b06bb876287158310c68c4e44a6781f7d49a7c7bc",
+      "recorded_archive_sha256": "6bbaae64fa28d888533f8659284d5a7b4cd0278ec8f5d2548a919e296518edd2",
+      "recorded_seed": 41,
+      "asset_bytes_verified": false
+    },
+    {
+      "sequence": "V2_03_difficult",
+      "role": "development",
+      "metadata": "G9_VIO_E8/development_data/V2_03_difficult.json",
+      "metadata_sha256": "c4592432f65e4a05273f1aa3168194704a1eb833607d26f5c54a919b6665b492",
+      "local_cache_candidate": "G9_VIO_E8/development_data/V2_03_difficult.npz",
+      "recorded_cache_sha256": "7830be98b7ccbfaa4e6753e9bdd6d096e7392dbfba87a48e28e0ae563aaea675",
+      "recorded_archive_sha256": "98f78ae99e35a93af3f641c62d29d8826a63d013ffa89263a363ab03aab4ad7e",
+      "recorded_seed": 41,
+      "asset_bytes_verified": false
+    },
+    {
+      "sequence": "MH_02_easy",
+      "role": "historical_confirmation",
+      "metadata": "G9_VIO_E8/evidence_inputs/MH_02_easy.json",
+      "metadata_sha256": "9ca7c4cc997565be0f37f0106bbc053d2b5e38835d8c8035805f16f99bed93a2",
+      "local_cache_candidate": "G9_VIO_E8/evidence_inputs/MH_02_easy.npz",
+      "recorded_cache_sha256": "0d162b65dbb0247d5ddea9c7e38c054c3efd782d1f6f331ffc3e9024b6fdfabf",
+      "recorded_archive_sha256": "7439b07f0b34a499494c63f08b958c7948132468bce7d4952aeb082720aebd51",
+      "recorded_seed": 41,
+      "asset_bytes_verified": false
+    },
+    {
+      "sequence": "MH_05_difficult",
+      "role": "historical_confirmation",
+      "metadata": "G9_VIO_E8/evidence_inputs/MH_05_difficult.json",
+      "metadata_sha256": "3dcdbe35c59b0575437c3896c0be8664e32218aecd9515a0c5b26f4a6decacff",
+      "local_cache_candidate": "G9_VIO_E8/evidence_inputs/MH_05_difficult.npz",
+      "recorded_cache_sha256": "c8964fcb46d29bf7d491282359514de71c20a98588b8d3138fa06039f28d61ac",
+      "recorded_archive_sha256": "7accb582d42c6826adb30c7d0f090dbf413202efdce495bb10b297d27800d19a",
+      "recorded_seed": 41,
+      "asset_bytes_verified": false
+    }
+  ],
+  "references": [
+    "G9_VIO_E8/decision.json",
+    "G9_VIO_E8/models.json",
+    "models.json",
+    "G9_VIO_E8/scales.json",
+    "STEREO_MSCKF_PIN.json",
+    "G9_VIO_E8/freeze.json",
+    "G9_VIO_E7/README.md",
+    "G9_VIO_E7/manifest.json",
+    "G9_VIO_E7/fixtures/MH_01_easy_prefix.json",
+    "G9_VIO_E8/windows_checks/MH_02_easy.json",
+    "G9_VIO_E8/windows_checks/MH_05_difficult.json",
+    "G9_VIO_E8/windows_same_inputs/MH_02_easy.json",
+    "G9_VIO_E8/windows_same_inputs/MH_05_difficult.json",
+    "README.md",
+    "evidence/README.md"
+  ],
+  "model_training_role": "V1_01_easy only, as recorded in G9_VIO_E8/models.json",
+  "upstream_location": "stereo_msckf (separate nested checkout; pin in STEREO_MSCKF_PIN.json)",
+  "binary_verification": "No cache, archive, model binary, or trajectory bytes checked in this pass. Paths are candidates, not availability guarantees."
+}

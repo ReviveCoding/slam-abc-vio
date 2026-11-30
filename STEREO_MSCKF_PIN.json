@@ -1,0 +1,10 @@
+{
+  "name": "stereo_msckf",
+  "remote": "https://github.com/uoip/stereo_msckf.git",
+  "commit": "f8412830b09994ca7c681eb36a0039154a387901",
+  "branch": "master",
+  "working_tree_clean": true,
+  "license_reference": "https://github.com/KumarRobotics/msckf_vio/blob/master/LICENSE.txt",
+  "local_path": "stereo_msckf",
+  "management": "separate nested Git checkout; intentionally ignored by the outer G9 repository"
+}

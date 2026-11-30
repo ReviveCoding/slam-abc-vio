@@ -1,0 +1,22 @@
+{
+  "development": ["V1_01_easy","V1_02_medium","V2_01_easy","V2_02_medium"],
+  "diagnostic": ["V1_03_difficult","V2_03_difficult"],
+  "new": ["MH_01_easy","MH_03_medium"],
+  "data_selection": "First easy and first medium flight in EuRoC Machine Hall. Fixed before new scores or trajectories. Raw Leica is position-only; fused position and attitude use the supplied synchronized reference. Compare raw prism displacements separately with its documented lever arm and common evaluation frame.",
+  "detector": {"minimum_consecutive_blocks":2,"maximum_within_block_median_flow_px":2.0,"maximum_gyro_rms_rad_s":0.06,"velocity_sd_m_s":0.03,"speed_multiple":3.0,"reducible_velocity_rms_multiple":3.0},
+  "vision":{"rank_tolerance":1e-8,"min_group_energy":0.10,"weak_singular_value_quantile":0.5,"minimum_standardized_disagreement":1.0,"weak_conflict_information_weight":0.25,"matched_seed":41},
+  "reset":{"recovery_threshold_fraction":0.8,"required_real_visual_update_frames":3,"position_threshold_m":8},
+  "fork":{"maximum_forks":3,"maximum_tracks":16,"minimum_common_tracks":6,"delay_ns":250000000,"max_late_ns":60000000,"required_score_gain_per_dof":0.05,"min_depth_m":0.2,"max_depth_m":50},
+  "arms":{
+    "A":["full","native","original"],"A_reset":["full","native","keep"],"C":["partial","native","original"],"C_reset":["partial","native","keep"],
+    "C_fixed":["partial","fixed","keep"],"half_fixed":["half","fixed","keep"],"dir_fixed":["direction","fixed","keep"],"matched_fixed":["matched","fixed","keep"],
+    "half_auto":["half","native","keep"],"dir_auto":["direction","native","keep"],"matched_auto":["matched","native","keep"],
+    "A_cov":["full","cov","keep"],"A_branch":["full","branch","keep"],"A_sham":["full","sham","keep"],
+    "dir_cov":["direction","cov","keep"],"dir_branch":["direction","branch","keep"]
+  },
+  "primary_candidate":"dir_branch",
+  "secondary_candidates":["A_cov","A_branch","dir_auto","dir_cov"],
+  "decision":"Report each flight. For efficacy require position and 1 s relative translation lower by >1e-9, no regression >1e-9 in attitude, failure seconds or common-start 20 s relative translation; no fewer published frames, no more resets or hard failures. Exact parity on inactive flights is not positive transfer. Require improvement on each active new flight and no regression/integrity failure on either. Real Leica additionally must show position non-regression where coordinate agreement can be verified. No tuning on new flights.",
+  "coverage":"Use same primary timestamp index and first SE(3) pose alignment as E5, no scale or whole-flight fit. Fused clock at nominal time in Machine Hall. Compare 1 and 20 second errors at common origins and report full-support 1 s. Record real postreset measurement re-entry, empirical marginal coverage as diagnostic, and special 4.65s window.",
+  "motion_controls":"Classify each eligible initial block retrospectively from independent Vicon or fused Machine Hall reference. Stationary peak speed <=0.03 m/s, slow moving >0.03 and <=0.30; also measure false accepts on moving pseudo-start blocks. Add deterministic constant slow motion and stop-and-return sensor fixtures to expose detector limits."
+}

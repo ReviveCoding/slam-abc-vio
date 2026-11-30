@@ -1,0 +1,8 @@
+{
+  "development_fixture": "MH_01_easy",
+  "A_and_E7_state_exact": true,
+  "sensor_prefix_causality_exact": true,
+  "disjoint_validation_times": true,
+  "PnP_with_all_current_right_missing": true,
+  "RPE_gauge_invariance_four_horizons": true
+}

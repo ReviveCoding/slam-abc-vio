@@ -1,0 +1,148 @@
+{
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "numpy": "2.2.6",
+  "scipy": "1.16.3",
+  "opencv": "4.10.0",
+  "archive_sha256": "7439b07f0b34a499494c63f08b958c7948132468bce7d4952aeb082720aebd51",
+  "cache_sha256": "29fa7861c6b4ae666880329fce3a30d1abc158be148e93baba80abb1b4f15e65",
+  "f": "MH_02_easy",
+  "arms": {
+    "candidate": {
+      "frames": 3040,
+      "published": 3000,
+      "wall_s": 373.7606789999991,
+      "p50_ms": 61.241300019901246,
+      "p95_ms": 321.79203001724085,
+      "failure": null,
+      "metrics": {
+        "frames": 3040,
+        "span_s": 151.950000128,
+        "first_publish_s": 2.0,
+        "no_output_s": 2.0,
+        "published": 3000,
+        "fixed_anchors": {
+          "3": {
+            "available": true,
+            "n": 2957,
+            "position_m": 0.35555334300986713,
+            "attitude_deg": 1.7323277393412753,
+            "last_position_m": 0.5004837277461243
+          },
+          "5": {
+            "available": true,
+            "n": 2917,
+            "position_m": 0.3401201621672021,
+            "attitude_deg": 1.5675677736579101,
+            "last_position_m": 0.49201765569273864
+          },
+          "10": {
+            "available": true,
+            "n": 2817,
+            "position_m": 0.35855439555313834,
+            "attitude_deg": 1.4650810027948467,
+            "last_position_m": 0.5009784975389309
+          }
+        },
+        "1": {
+          "n": 2957,
+          "position_m": 0.042023151642909845,
+          "rotation_deg": 0.2542659043988946,
+          "p90_position_m": 0.06703818964443492
+        },
+        "first_sustained_quality_s": 4.0,
+        "bad_published_s": 0.0,
+        "good_published_s": 147.85000012799998,
+        "published_unscored_s": 2.1,
+        "ref_supported_s": 149.95000012799997,
+        "unavailable_or_bad_s": 2.0,
+        "5": {
+          "n": 2877,
+          "position_m": 0.09434265246520182,
+          "rotation_deg": 0.5342056765454243,
+          "p90_position_m": 0.14468154912784484
+        },
+        "10": {
+          "n": 2777,
+          "position_m": 0.13123156058544178,
+          "rotation_deg": 0.750314474845036,
+          "p90_position_m": 0.20979257371089083
+        },
+        "20": {
+          "n": 2577,
+          "position_m": 0.18366270292960052,
+          "rotation_deg": 1.1855835303818634,
+          "p90_position_m": 0.25591665033082833
+        }
+      }
+    },
+    "E7": {
+      "frames": 3040,
+      "published": 3010,
+      "wall_s": 310.2770186000271,
+      "p50_ms": 49.382500001229346,
+      "p95_ms": 284.1404350067022,
+      "failure": null,
+      "metrics": {
+        "frames": 3040,
+        "span_s": 151.950000128,
+        "first_publish_s": 1.5,
+        "no_output_s": 1.5000000000000004,
+        "published": 3010,
+        "fixed_anchors": {
+          "3": {
+            "available": true,
+            "n": 2957,
+            "position_m": 0.3522039405296722,
+            "attitude_deg": 1.2680885685065455,
+            "last_position_m": 0.4297397427501977
+          },
+          "5": {
+            "available": true,
+            "n": 2917,
+            "position_m": 0.35141506065376066,
+            "attitude_deg": 1.209814698844645,
+            "last_position_m": 0.4297891796462009
+          },
+          "10": {
+            "available": true,
+            "n": 2817,
+            "position_m": 0.3583612984507634,
+            "attitude_deg": 1.1183773541356345,
+            "last_position_m": 0.42916834866386094
+          }
+        },
+        "1": {
+          "n": 2967,
+          "position_m": 0.043421573367333724,
+          "rotation_deg": 0.2786257307064238,
+          "p90_position_m": 0.06943322488547486
+        },
+        "first_sustained_quality_s": 3.5,
+        "bad_published_s": 0.0,
+        "good_published_s": 148.35000012799998,
+        "published_unscored_s": 2.1,
+        "ref_supported_s": 149.95000012799997,
+        "unavailable_or_bad_s": 1.5000000000000004,
+        "5": {
+          "n": 2887,
+          "position_m": 0.09452511163671733,
+          "rotation_deg": 0.643114120934699,
+          "p90_position_m": 0.15685852013343582
+        },
+        "10": {
+          "n": 2787,
+          "position_m": 0.13624366908963415,
+          "rotation_deg": 0.8401811022492559,
+          "p90_position_m": 0.20447722941730131
+        },
+        "20": {
+          "n": 2587,
+          "position_m": 0.1999125289557525,
+          "rotation_deg": 1.1097943433004769,
+          "p90_position_m": 0.3146821302736425
+        }
+      }
+    }
+  }
+}
