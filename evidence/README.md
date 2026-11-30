@@ -2,6 +2,8 @@
 
 Each row is an existing measured comparison or an aggregate of measured links. The seven-flight table and eight geometry tables are byte copies of the archived CSV exports. Empty fields denote missing support. The checksums cover all nine tables. [SHA-256 checksums](SHA256SUMS)
 
+The earlier restart pilot was also audited against its archived request, score and verification ledgers. It contained 15 requests on three flights, with five distinct trajectory owners. The receipt records their identifiers and the SHA-256 of each original ledger. [Historical pilot audit](pilot-summary.json)
+
 ## Restart service
 
 Seven development flights were evaluated twice on the same 20–60 s camera-clock window. The fixed recovery policy gave E7 priority on every frame. It never attempted PnP before initialization in these windows. All 14 cases completed and scored, with identical initial states and trajectories within each pair. The flight-weighted means for each arm were B = 2.321 s, U = 1.000 s and B+U = 3.321 s. [Paired flight results and shared RPE](restart-seven-flights.csv)

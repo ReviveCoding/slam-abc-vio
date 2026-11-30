@@ -149,8 +149,44 @@ class Contracts(unittest.TestCase):
             self.assertTrue(cli.plan('G')['unavailable'])
 
     def test_pilot_metadata_only(self):
-        a=rt.pilot_audit()
-        self.assertEqual((a['requested'],a['unique_trajectories']),(15,5))
+        metrics = dict(no_output_s=1, bad_published_s=0, good_published_s=2,
+                       published_unscored_s=1, camera_gap_s=0, span_s=4)
+        counts = {str(h): {'n': 3} for h in (1, 5, 10, 20)}
+        requests, scores, verified = [], [], []
+        with tempfile.TemporaryDirectory() as tmp, patch.object(rt, 'HISTORY', tmp):
+            folder = Path(tmp)
+            for flight, groups in enumerate(((0, 1, 0, 1, 0), (0, 0, 0, 0, 0), (0, 1, 1, 0, 1))):
+                sequence = f'synthetic-{flight}'
+                for arm, group in enumerate(groups):
+                    case_id = f'{sequence}-{arm}'
+                    owner = f'{sequence}-{groups.index(group)}'
+                    case = dict(id=case_id, sequence=sequence, cache=sequence, upstream='filter',
+                                filter_variant='frozen', restart=True, start=20, duration=40)
+                    seed = dict(frame=group + 1, stamp=100 + group, kind='static',
+                                gravity_m_s2=9.81, gyro_bias=[0, 0, 0], accel=[0, 0, 9.81])
+                    target = folder / 'cases' / case_id
+                    target.mkdir(parents=True)
+                    write_once(target / 'run.json', dict(failure=None, arm={'init': arm},
+                               input_sha256=sequence, initialization=seed))
+                    requests.append(case)
+                    scores.append(dict(id=case_id, request=case, trajectory_owner=owner,
+                                       score_status='scored', metrics=metrics,
+                                       paired={'E7': counts, 'condition': counts}))
+                    verified.append(dict(id=case_id, seed_exact=True, decisions_exact=True))
+            write_once(folder / 'requested.json', {'cases': requests})
+            write_once(folder / 'scores.json', {'cases': scores})
+            write_once(folder / 'verification.json', dict(cases=verified,
+                       all_final_seeds_and_decisions_exact=True,
+                       independent_full_replay={'exact': {'state': True}}))
+            audit = rt.pilot_audit()
+            self.assertEqual((audit['requested'], len(audit['flights']), audit['unique_trajectories']), (15, 3, 5))
+            # An alias must agree with the initialization stored by its trajectory owner.
+            alias = folder / 'cases' / 'synthetic-0-4' / 'run.json'
+            altered = read_json(alias)
+            altered['initialization']['frame'] += 1
+            alias.write_text(json.dumps(altered))
+            with self.assertRaisesRegex(ValueError, 'Historical reuse provenance mismatch'):
+                rt.pilot_audit()
 
     def test_integrated_terminal_failure_denominator(self):
         import subprocess

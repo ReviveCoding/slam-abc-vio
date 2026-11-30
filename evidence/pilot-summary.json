@@ -1,0 +1,14 @@
+{
+  "requested": 15,
+  "flights": ["V1_03_difficult", "V2_01_easy", "V2_03_difficult"],
+  "unique_trajectories": 5,
+  "owners": [
+    "V1_03_difficult-E7", "V1_03_difficult-candidate", "V2_01_easy-E7",
+    "V2_03_difficult-E7", "V2_03_difficult-candidate"
+  ],
+  "source_sha256": {
+    "requested.json": "ee5ae7371bd9a521819c255e2dcb89d079791136d71b6f7d9a388a33d6f11bf6",
+    "scores.json": "2520552bebe6faffb4aad9aab835fa2362a2ef733c303746884d87e5a2fcea38",
+    "verification.json": "ee55c72bd14f20c5b8839e1503131e171ec0678029b2c3b86a538d796dbb30a8"
+  }
+}
