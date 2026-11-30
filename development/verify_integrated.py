@@ -104,7 +104,7 @@ def main(argv=None):
         return 0
     loader=unittest.defaultTestLoader
     tests=unittest.TestSuite()
-    names=['test_integrated','test_integrated_studies','test_integrated_fixes','test_tumvi_adapter','test_pass2','test_safety',
+    names=['test_verify_inputs','test_integrated','test_integrated_studies','test_integrated_fixes','test_tumvi_adapter','test_pass2','test_safety',
            'test_restart_pilot.PilotContracts']
     for module in names:
         tests.addTests(loader.loadTestsFromName('development.tests.'+module))

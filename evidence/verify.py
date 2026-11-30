@@ -66,10 +66,24 @@ def verify_geometry():
         check(sum(int(r[key]) for r in survey) == expected, key)
     windows = rows("window-outcomes")
     check(len(windows) == len({r["case_id"] for r in windows}) == 72, "Window ledger denominator")
-    check(sum(r["reused_B14"] == "True" for r in windows) == 14 and all(r["score"] == "scored" for r in windows),
-          "Reused or scored window counts")
-    deferred = [(r["flight"], r["offset_s"], r["arm"]) for r in windows if r["status"] != "complete"]
-    check(deferred == [("V2_03_difficult", "60", "E7")], "Deferred window missing")
+    arms = {"E7", "depth_consensus", "expand0-native", "expand0-depth_cov", "expand1-native", "expand1-depth_cov"}
+    window_keys = {(r["flight"], "20") for r in survey}
+    window_keys.update((flight, "60") for flight in ("V1_03_difficult", "V2_02_medium", "V2_03_difficult"))
+    observed = {(r["flight"], r["offset_s"], r["arm"]) for r in windows}
+    check(observed == {(flight, offset, arm) for flight, offset in window_keys for arm in arms},
+          "Condition or window differs from the registered comparison")
+    pairs = {r["flight"]: r for r in rows("restart-seven-flights")}
+    for row in windows:
+        key = row["flight"], row["offset_s"], row["arm"]
+        expected = "deferred" if key == ("V2_03_difficult", "60", "E7") else "complete"
+        check(row["status"] == expected and row["score"] == "scored", f"Unexpected status on {key}")
+        reused = key[0] in pairs and key[1] == "20" and key[2] in ("E7", "depth_consensus")
+        check(row["reused_B14"] == str(reused), f"Unexpected source on {key}")
+        if reused:
+            prefix = "E7" if key[2] == "E7" else "DC"
+            for column, original in (("B", "B"), ("U", "U"), ("BU", "B_plus_U")):
+                check(float(row[column]) == float(pairs[key[0]][f"{prefix}_{original}"]),
+                      f"Reused service time differs on {key} for {column}")
     isolation = rows("expansion-isolation")
     fields = ("same_published_state", "same_published_covariance", "same_initial_filter")
     check(len(isolation) == 24 and all(r[k] == "True" for r in isolation for k in fields), "Expansion isolation")

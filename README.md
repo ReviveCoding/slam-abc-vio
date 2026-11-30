@@ -16,7 +16,9 @@ B counts seconds of missing or poor output on observed camera intervals. U count
 
 ## Reproduce the checks
 
-Use Linux or WSL with Git and Python 3.11. From the repository root, install the numerical dependencies and check out the registered upstream implementation.
+To audit the published numbers first, run `python3 evidence/verify.py` from the source directory. It verifies nine CSV checksums, the registered comparison windows, and the frozen source identities using the Python standard library.
+
+For the numerical tests and flight runner, use a Git checkout on a Linux or WSL filesystem with Python 3.11. The runner records the Git commit and publishes results using hard links and symbolic links. Install the dependencies from the root of the checkout.
 
 ```sh
 python3.11 -m venv .venv
@@ -35,13 +37,16 @@ python -B evidence/verify.py
 
 The plan check compares 14 requests with the registered plan. The numerical suite uses temporary generated sensor and reference inputs. The evidence check reads the published tables and verifies the frozen source manifest. These checks use CPU and do not require EuRoC downloads.
 
-## Reproduce a measured flight
+## Replay the seven paired flights
 
 The nine development and two historical confirmation sequences are listed with their archive, feature-cache and metadata SHA-256 values. Place each matching feature cache beside its tracked JSON sidecar at the location given by `local_cache_candidate`. Some studies also require the original images or a registered reference file. The source archive and release evidence contain code, sensor metadata and derived tables. The original recordings, large binary caches and optional OpenVINS build are supplied separately. [Input inventory](development/inventory.json) · [External sources](THIRD_PARTY.md)
 
 ```sh
+python -B -m development.verify_inputs
 mkdir -p runs
 python -B -m development.integrated --mode run --study B --backend frozen --output runs/restart-seven-flights
 ```
+
+The input check verifies the seven registered sidecars and cache files by SHA-256 before replay. To audit all eleven inventory flights and their original ZIPs after moving the data, run `python -B -m development.verify_inputs --all --archive-dir /path/to/EuRoC`. The nine development and two historical confirmation roles are recorded in the inventory.
 
 Use a fresh output path for each batch. The runner writes the request ledger before dispatch and keeps incomplete, deferred and failed cases in the denominator. [Runner and scoring](development/README.md) · [Experiment design](development/INTEGRATED_V1.md) · [OpenVINS adapter](development/openvins_adapter/README.md)
