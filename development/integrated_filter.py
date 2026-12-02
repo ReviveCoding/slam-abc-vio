@@ -152,19 +152,8 @@ def interventions(runner,settings,events,sensors):
                         zero_velocity_observation(self,mod.MSCKF,limit)
                         d['applied']=True
 
-            def feature_callback(self,msg):
-                started=time.perf_counter_ns()
-                epoch=int(sensors['stamps'][self.frame])
-                if self.is_gravity_set and 'initial_filter' not in events:
-                    imu=self.state_server.imu_state
-                    events['initial_filter']=dict(ns=epoch,position=imu.position.tolist(),
-                        orientation=imu.orientation.tolist(),velocity=imu.velocity.tolist(),
-                        gyro_bias=imu.gyro_bias.tolist(),acc_bias=imu.acc_bias.tolist(),
-                        P21=self.state_server.state_cov[:21,:21].tolist())
-                self.rejected=self.accepted=0
-                if settings['zupt']=='variance':
-                    self.schedule='fixed'
-                    self.fixed=set()
+            def _evaluate_shadow(self, msg, epoch):
+                sibling = None
                 other=self.shadow
                 if other is not None:
                     other.qualities=deepcopy(self.qualities)
@@ -178,7 +167,9 @@ def interventions(runner,settings,events,sensors):
                         self.hold_ids=set()
                     finally:
                         mod.IMUState.next_id=counter
-                result=super().feature_callback(msg)
+                return other, sibling
+
+            def _select_shadow(self, other, sibling, result, msg, epoch):
                 if other is not None and epoch-self.shadow_epoch>=250_000_000:
                     a,b=fork_evidence(self,msg,self.hold_world),fork_evidence(other,msg,self.hold_world)
                     common=sorted(a.keys()&b.keys())
@@ -191,6 +182,24 @@ def interventions(runner,settings,events,sensors):
                         result=sibling
                     self.hold_ids=set()
                     self.shadow=None
+                return result
+
+            def feature_callback(self,msg):
+                started=time.perf_counter_ns()
+                epoch=int(sensors['stamps'][self.frame])
+                if self.is_gravity_set and 'initial_filter' not in events:
+                    imu=self.state_server.imu_state
+                    events['initial_filter']=dict(ns=epoch,position=imu.position.tolist(),
+                        orientation=imu.orientation.tolist(),velocity=imu.velocity.tolist(),
+                        gyro_bias=imu.gyro_bias.tolist(),acc_bias=imu.acc_bias.tolist(),
+                        P21=self.state_server.state_cov[:21,:21].tolist())
+                self.rejected=self.accepted=0
+                if settings['zupt']=='variance':
+                    self.schedule='fixed'
+                    self.fixed=set()
+                other, sibling = self._evaluate_shadow(msg, epoch)
+                result = super().feature_callback(msg)
+                result = self._select_shadow(other, sibling, result, msg, epoch)
                 if self.want_fork and self.allow_fork and self.shadow is None and self.forks<3:
                     self.want_fork=False
                     world=fork_landmarks(self,msg,epoch)
