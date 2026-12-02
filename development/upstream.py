@@ -27,7 +27,9 @@ def load_upstream(source, pins):
     source = Path(source).resolve()
     for filename, blob in pins.items():
         raw = (source / filename).read_bytes()
-        if hashlib.sha1(f'blob {len(raw)}\0'.encode() + raw).hexdigest() != blob:
+        digest = hashlib.sha1(f'blob {len(raw)}\0'.encode())
+        digest.update(raw)
+        if digest.hexdigest() != blob:
             raise ValueError(f'Upstream file mismatch: {filename}')
     expected = {Path(filename).stem: source / filename for filename in pins}
     for name, path in expected.items():
