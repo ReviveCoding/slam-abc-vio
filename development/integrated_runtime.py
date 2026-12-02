@@ -139,13 +139,16 @@ def reference_for(case,t):
                 raise InputRejected('Invalid registered reference clock')
             if not len(ns):
                 return (np.zeros((len(t),3)),Rotation.identity(len(t)),np.zeros(len(t),bool)),None,dict(unavailable=True)
-            if any(data[key].shape!=shape for key,shape in [('body_position_m',(len(ns),3)),
-                    ('body_q_xyzw',(len(ns),4)),('valid',(len(ns),))]):
-                raise InputRejected('Invalid registered reference layout')
+            def load_member(key, shape):
+                array = data[key]
+                if array.shape != shape:
+                    raise InputRejected('Invalid registered reference layout')
+                return array
+            p = load_member('body_position_m', (len(ns), 3))
+            q = load_member('body_q_xyzw', (len(ns), 4))
+            valid = load_member('valid', (len(ns),)).astype(bool)
             i=np.searchsorted(ns,t).clip(0,len(ns)-1)
-            p=data['body_position_m']
-            q=data['body_q_xyzw'].copy()
-            valid=data['valid'].astype(bool)&np.isfinite(q).all(1)&(np.linalg.norm(q,axis=1)>1e-9)&np.isfinite(p).all(1)
+            valid &= np.isfinite(q).all(1)&(np.linalg.norm(q,axis=1)>1e-9)&np.isfinite(p).all(1)
             q[~valid]=[0,0,0,1]
             ref=(p[i],Rotation.from_quat(q[i]),valid[i]&(ns[i]==t))
         prism=None
