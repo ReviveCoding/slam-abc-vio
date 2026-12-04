@@ -339,7 +339,7 @@ def score(output,reference=reference_for):
             grid_hash=inp.get('effective_grid_sha256',inp['camera_grid_sha256'])
             if hashlib.sha256(t.tobytes()).hexdigest()!=grid_hash:
                 raise ValueError('Camera clock fingerprint mismatch')
-            key=(c['sequence'],c['input_sha256'],fingerprint(c.get('registration',{})),t.tobytes())
+            key=(c['sequence'],c['input_sha256'],fingerprint(c.get('registration',{})),grid_hash)
             if key not in cache:
                 try:
                     cache[key]=reference(c,t)
