@@ -149,7 +149,6 @@ For separate fixed-schedule development experiments, the default source arm is
 `measured_auto`. Declare `schedule_arm` on the case when deliberately testing
 an alternative provider.
 
-## 통합 설계 v1.0
+## Integrated design v1.0
 
-`python -B -m development.integrated`의 기본 동작은 14개 개발 요청의 메타데이터 계획 생성이다.
-단계별 실행 설정, 합성 검증과 연구 실행 명령은 [통합 실험 안내](INTEGRATED_V1.md)에 있다.
+By default, `python -B -m development.integrated` plans the metadata for 14 development requests. See the [integrated experiment guide](INTEGRATED_V1.md) for stage settings, synthetic checks and research commands.

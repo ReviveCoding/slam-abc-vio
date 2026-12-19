@@ -1,47 +1,47 @@
-# G9 E7 초기화 파일럿
+# G9 E7 initialization pilot
 
-이 구현은 스테레오 카메라와 IMU로 비행 시작 시점의 자세·속도를 추정하고, 위치를 발행할 근거가 생길 때까지의 시간을 측정한다. 네 조건 모두 초기화 뒤에는 E6 기준기 A의 전체 시각 갱신, 영속도 보정 규칙과 리셋을 사용한다.
+The pilot estimates initial attitude and velocity from stereo images and IMU data and measures time to the first supported position. After initialization, all four variants use the full E6 baseline A visual update, zero-velocity correction and reset rules.
 
-| 실행 이름 | 첫 상태를 정하는 방법 |
+| Mode | Initialization |
 | --- | --- |
-| A | E6와 같이 첫 200개 IMU 측정으로 중력·자이로 바이어스를 추정한다. |
-| fixed_g | A와 같은 초기 회전·바이어스를 유지하고, 전파에 쓰는 중력 크기만 보정 파일 값 9.81 m/s²로 지정한다. |
-| wait_rest | 연속된 약 1초의 스테레오·IMU 정지 증거와 최소 200개 IMU 표본을 확보하면 초기화한다. 관측이 부족한 동안 출력은 비어 있다. |
-| stereo_imu | 같은 정지 경로를 먼저 확인한다. 움직이는 경우에는 공통 스테레오 점의 기하와 IMU 적분을 사용해 현재 속도·중력 방향·자이로 및 가속도 바이어스를 구한다. 기하 또는 관측가능성 검사를 통과해야 발행한다. |
+| A | Estimate gravity and gyroscope bias from the first 200 IMU samples, as in E6. |
+| fixed_g | Use the same initial rotation and biases as A. Set the propagation gravity magnitude to the calibrated value of 9.81 m/s². |
+| wait_rest | Require about one continuous second of stationary stereo and IMU evidence and at least 200 IMU samples before publishing. |
+| stereo_imu | Check for rest first. During motion, use matched stereo geometry and integrated IMU data to estimate velocity, gravity direction and sensor biases. Publish only after the geometry and observability checks pass. |
 
-## 로컬에서 실행
+## Local replay
 
-고정한 MSCKF 원본 저장소와 별도로 준비한 V2 입력 및 MH 접두 구간 캐시를 사용한다. 이 디렉터리에서 아래 한 줄을 실행하면 두 비행의 첫 241프레임에 네 조건을 적용하고 검사 및 채점을 마친다. 결과는 이 디렉터리의 `results` 아래 새 폴더에 생성된다.
+Prepare the pinned MSCKF checkout, V2 inputs and cached MH prefix. From this directory the pilot runs all four modes on the first 241 frames of both flights, checks the results and calculates scores. Each run gets a new subdirectory under `results`.
 
 ```powershell
 py -3.11 pilot.py
 ```
 
-한 비행 전체에 특정 방법만 적용하려면 다음과 같이 실행한다. 단일 실행 결과에는 기준 정답을 읽지 않고 산출한 궤적·초기화·정지·리셋 기록이 들어간다. 두 번째 명령은 별도로 정답을 읽어 채점한다. 같은 출력 경로를 재사용하면 기존 실행을 보호하기 위해 종료한다.
+To run selected modes on a full flight, use the commands below. The runner writes trajectories, initialization, rest and reset records without reading the reference. Scoring is a separate step.
 
 ```powershell
 py -3.11 run_startup.py --cache ..\cache\V2_01_easy.npz --modes A stereo_imu --out results\V2_01_full_01
 py -3.11 score_startup.py --cache ..\cache\V2_01_easy.npz --run results\V2_01_full_01 --json results\V2_01_full_01\scores.json
 ```
 
-다른 폴더에서 실행할 때는 `--upstream`으로 고정한 원본 저장소 위치를 지정할 수 있다. 파일럿의 V2 입력은 `--v2`로 지정할 수 있다. Python 3.11 이상과 NumPy, SciPy, PyYAML, psutil이 필요하다. 저장 특징점으로 실행하므로 GPU나 OpenCV가 필요하지 않다. 수치 라이브러리는 실행 프로세스 내에서 단일 스레드를 사용한다.
+Use `--upstream` to specify the pinned source checkout and `--v2` to locate the V2 pilot input. Python 3.11 or later, NumPy, SciPy, PyYAML and psutil are required. The runner uses saved features and single-threaded numerical libraries. It needs neither a GPU nor OpenCV.
 
-## 구현과 검증 범위
+## Estimation and checks
 
-- 스테레오 입력은 왜곡 보정된 좌우 좌표와 트랙 ID다. 0.25초 간격의 키프레임에서 양안 삼각측량, 결정론적 표본 선택, 양안 재투영 오차를 이용한 강건 추정으로 카메라 간 운동을 구한다. 보정된 외부 변환을 적용해 몸체 위치와 회전으로 변환한다.
-- 최근 7~9개 키프레임에서 IMU 회전 적분과 시각 회전 차이로 자이로 바이어스를 추정한다. 미터 단위 시각 변위에 맞춰 초기 속도·고정 크기의 중력 방향·가속도 바이어스를 추정하고 현재 시각으로 전파한다. IMU 누락, 공통 특징 부족, 회전 부족, 중력 방향과 가속도 바이어스를 구분하기 어려운 조건에서는 동적 해를 보류한다.
-- 양안 재투영 3 px, 최소 12개 공통 인라이어, 정규화 행렬 최소/최대 특잇값 비 0.001 등의 문턱은 첫 구현의 공학적 설정이다. 편향 정규화와 필터에 전달하는 초기 공분산 하한도 개발 가정이다. 현장 신뢰수준이나 발산 확률로 해석할 수 있는 보정값은 아직 없다. 정지 판정은 특징이 멀리 있는 저속 이동에 취약할 수 있다.
-- `test_startup.py`는 양안·몸체 좌표 변환 방향, 가속·회전이 있는 합성 궤적의 속도·중력·자이로 바이어스, 등속 퇴화, IMU 공백, 지연 발행 채점을 검사한다. `verify_run.py`는 E6 기준 상태·위치/속도 공분산·출력 시각·리셋을 비교한다. 미래 입력을 물리적으로 잘라낸 뒤 같은 컴퓨터에서 동적 경로의 초기화 및 발행 상태가 같은지도 검사한다.
+- The inputs are undistorted stereo coordinates and track IDs. Every 0.25 seconds the estimator triangulates points, selects deterministic samples and fits relative camera motion with robust stereo reprojection errors. Calibrated extrinsics map camera poses into body coordinates.
+- The most recent seven to nine keyframes constrain gyroscope bias through integrated IMU and visual rotations. Metric displacements constrain initial velocity, gravity direction at fixed magnitude and accelerometer bias. The estimator propagates these to the current time. It defers initialization when IMU samples, shared features or rotation are insufficient or gravity and accelerometer bias cannot be separated.
+- The 3 px reprojection tolerance, 12 shared inliers, 0.001 minimum singular-value ratio, bias regularization and covariance floors are engineering assumptions. They have no calibrated field confidence or divergence probability. Slow motion with distant features can appear stationary.
+- `test_startup.py` covers stereo-to-body transforms, accelerated and rotating synthetic trajectories, constant-speed degeneracy, IMU gaps and delayed publication. `verify_run.py` compares states, position and velocity covariance, timestamps and resets with E6. It also truncates future inputs to check that initialization and published states remain identical on the same machine.
 
-## 지표 읽기
+## Metrics
 
-- `first_published_s`는 첫 카메라 시각부터 첫 위치 발행까지의 시간이다. `camera_no_output_s`는 입력이 연속이지만 결과가 없던 시간이다.
-- `first_sustained_1s_relative_quality_s`는 과거 1초의 몸체 좌표계 상대변위 오차가 1 m 이하이고 상대회전 오차가 15° 이하인 상태가 연속 1초 확인된 시각이다. 개발용 사후 평가다. 첫 공통 자세부터 누적한 E6의 품질 이탈 시간과 정의가 다르다.
-- 3·5·10초의 카메라 시각을 미리 정한 뒤, 해당 시각에 출력과 기준이 있으면 한 번만 강체 정렬하여 남은 구간의 위치·자세 오차를 계산한다. 해당 시각에 출력이 없으면 그 비교는 결측이다. 발행을 늦춰서 달라지는 전체 유효 구간의 1초 RMSE는 지연·구간 수와 함께 해석한다.
-- 파일럿은 기존에 살펴본 V2_01과 MH_01의 12초 구간을 사용한다. V2는 시계 보정된 원시 Vicon 몸체 자세를 쓰고, MH는 IMU가 포함된 융합 기준을 쓴다. MH의 첫 241프레임 캐시는 원본의 연속된 앞부분이며 출처와 SHA-256을 함께 보관한다. 이 파일럿으로 비행 전체 정확도, 독립 비행 일반화, 지도 복구, 루프 폐쇄, 실시간 성능을 평가하지 않았다.
+- `first_published_s` measures time from the first camera timestamp to the first position. `camera_no_output_s` counts time with continuous input and no output.
+- `first_sustained_1s_relative_quality_s` is the first time a full second meets both one-second body-frame relative error limits, 1 m translation and 15° rotation. This retrospective development metric differs from the E6 cumulative quality-loss time.
+- At prespecified 3, 5 and 10 second camera times, align once when both an estimate and reference exist and score the remaining poses. Missing output at that time makes the comparison unavailable. Interpret one-second RMSE alongside publication delay and the number of valid intervals.
+- The pilot reuses previously examined 12-second windows of V2_01 and MH_01. V2 uses time-corrected raw Vicon body poses. MH uses a fused reference that includes IMU measurements. Its first 241 frames form a contiguous prefix with a source record and SHA-256. The pilot does not assess full-flight accuracy, unseen flights, map recovery, loop closure or real-time performance.
 
-## 출처
+## Sources
 
-E5·E6 패키지에서 필요한 기준 코드와 출처별 해시를 `baseline/origins.json`에 수록했다. 예전 실행기의 메모리 사용량 조회 한 곳을 Windows에 맞게 처리했다. 고정한 공개 MSCKF는 기존 저장소에서 다섯 파일의 Git blob을 대조한 뒤 읽는다. 원본 영상으로 특징점을 다시 만들 때는 원래 재현 패키지를 사용한다.
+`baseline/origins.json` records the E5 and E6 baseline sources and hashes. One legacy memory query was adapted for Windows. The loader checks five Git blobs before reading the pinned MSCKF source. Use the original reproduction package to regenerate features from raw images.
 
-[EuRoC 센서와 정답](https://projects.asl.ethz.ch/datasets/euroc-mav/) · [고정한 MSCKF 원본](https://github.com/uoip/stereo_msckf/tree/f8412830b09994ca7c681eb36a0039154a387901) · [OpenVINS 초기화 방법](https://docs.openvins.com/classov__init_1_1InertialInitializer.html)
+[EuRoC sensors and ground truth](https://projects.asl.ethz.ch/datasets/euroc-mav/) · [Pinned MSCKF source](https://github.com/uoip/stereo_msckf/tree/f8412830b09994ca7c681eb36a0039154a387901) · [OpenVINS initialization](https://docs.openvins.com/classov__init_1_1InertialInitializer.html)
