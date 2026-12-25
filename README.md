@@ -14,6 +14,12 @@ The default initializer, E7, can start from a stationary interval or estimate mo
 
 B counts seconds of missing or poor output on observed camera intervals. U counts published seconds without a quality score. We also report camera gaps and relative position and orientation errors on shared valid pairs at 1, 5, 10, and 20 s. The published tables retain unsuccessful and deferred cases. [Results, denominators, and failure analysis](evidence/README.md)
 
+## E8 covariance weights
+
+The E8 measurement-noise comparison used these coefficients and scales fitted on V1_01_easy.
+
+[scales.json](https://github.com/ReviveCoding/slam-abc-vio/releases/download/weights-covariance-e8/scales.json) · [models.json](https://github.com/ReviveCoding/slam-abc-vio/releases/download/weights-covariance-e8/models.json) · [Inference and evaluation](WEIGHTS.md) · [Release notes and checksums](https://github.com/ReviveCoding/slam-abc-vio/releases/tag/weights-covariance-e8)
+
 ## Reproduce the checks
 
 To audit the published numbers first, run `python3 evidence/verify.py` from the source directory. It verifies nine CSV checksums, the registered comparison windows, and the frozen source identities using the Python standard library.
