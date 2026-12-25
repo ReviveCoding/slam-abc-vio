@@ -50,3 +50,5 @@ python -B -m development.integrated --mode run --study B --backend frozen --outp
 The input check verifies the seven registered sidecars and cache files by SHA-256 before replay. To audit all eleven inventory flights and their original ZIPs after moving the data, run `python -B -m development.verify_inputs --all --archive-dir /path/to/EuRoC`. The nine development and two historical confirmation roles are recorded in the inventory.
 
 Use a fresh output path for each batch. The runner writes the request ledger before dispatch and keeps incomplete, deferred and failed cases in the denominator. [Runner and scoring](development/README.md) · [Experiment design](development/INTEGRATED_V1.md) · [OpenVINS adapter](development/openvins_adapter/README.md)
+
+[Technical report](TECHNICAL_REPORT.md)
