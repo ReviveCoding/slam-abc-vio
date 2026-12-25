@@ -1,0 +1,197 @@
+% Build with pdfLaTeX. All tables and references are embedded.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{courier,geometry,booktabs,tabularx,xcolor,graphicx,hyperref}
+\geometry{top=1.08in,bottom=1.02in,left=1.04in,right=1.04in,headheight=16pt,headsep=23pt,footskip=34pt}
+\definecolor{Ink}{HTML}{162F46}
+\definecolor{Teal}{HTML}{006E68}
+\definecolor{Mist}{HTML}{EDF5F3}
+\definecolor{Muted}{HTML}{455D6A}
+\hypersetup{pdftitle={When additional stereo links change inertial initialization},pdfauthor={Jinwoo Bae},colorlinks=true,urlcolor=Teal,linkcolor=Teal,pdfdisplaydoctitle=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4.5pt}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
+\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+\newcommand{\mathline}[1]{\par\begingroup
+\setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
+\colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
+\newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\makeatletter
+\def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize slam-abc-vio}}
+\def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{research}
+\begin{document}
+\color{Ink}
+\linespread{1.075}\selectfont
+
+
+\pdfbookmark[0]{When additional stereo links change inertial initialization}{opening}
+
+\kicker{01\quad RESEARCH QUESTION}
+
+{\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries When additional stereo links change inertial initialization\par}
+
+{\small\sffamily Jinwoo Bae\quad\textcolor{Muted}{25 December 2026}\par}
+
+\textcolor{Teal}{\rule{\linewidth}{.9pt}}
+
+A pose estimate can improve locally and still arrive too late to affect startup. The EuRoC MAV study follows stereo correspondences from recovery through acceptance of a visual-inertial state, with the MSCKF backend held fixed.
+
+\sub{Main finding}
+
+Only one of the 18 additional links entered a proposed fit, and none supported an accepted initialization. A link-level improvement alone gives limited information about the time for which a usable trajectory is available.
+
+\sub{Opportunity and timing}
+
+E7 can initialize from stationarity or from stereo motion and inertial integration. A failed metric link before initialization can trigger a perspective-n-point estimate from past stereo depths and current left-camera bearings. Fresh visual support is required before accepting that estimate. Reference poses enter offline scoring only.
+
+Measure time on the camera clock. Let $B$ include periods without output and periods with output below the quality threshold. Let $U$ count published time with insufficient reference support to judge quality. Reporting both $B$ and $B+U$ makes missing scoring support visible.
+
+\medskip
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.4\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.24\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Comparison & \bfseries\color{Teal} Endpoint & \bfseries\color{Teal} Study scope \\
+\midrule
+E7 and stereo link recovery & Usable time on the camera clock & Flight windows \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/slam-abc-vio/tree/f34fbffd0870dfcedc27096a5633eb7c1b8a7d24}{\texttt{f34fbffd0870}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
+\normalsize
+
+\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+\begingroup 
+
+\sub{Where the effect disappears}
+
+Seven paired 20 to 60 second flight windows yielded identical initialization states and trajectories. E7 initialized before the recovery path made a pre-initialization attempt. Each arm averaged 2.321 seconds of $B$ and 3.321 seconds of $B+U$. This comparison provided no opportunity for recovery to change the outcome.
+
+A wider nine-flight survey found five eligible windows among 20 complete windows. The policy attempted 93 of 102 eligible failures, recovered 52 links and supplied the accepted initialization in four windows.
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.75957\dimexpr\linewidth-9pt\relax}>{\raggedright\arraybackslash}p{0.24043\dimexpr\linewidth-9pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Geometry comparison & \bfseries\color{Teal} Count \\
+\midrule
+Matched frame pairs & 1,900 \\
+Original successful links preserved & 1,665 \\
+Additional links & 18 \\
+Additional links before initialization & 6 \\
+Entered a proposed fit & 1 \\
+Supported an accepted initialization & 0 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+\sub{Numerical check}
+
+\mathline{52/93\approx0.5591,\qquad 52/102\approx0.5098}
+
+The first fraction conditions on attempts. The second includes nine eligible failures without attempts. A recovered link need not contribute to a fitted pose, and a fitted pose can arrive too late to affect initialization.
+
+\endgroup
+
+\chaptertitle{03\quad ANALYSIS}{How many recovered links can enter a fit?}
+
+Partition the evaluated clock into bad or absent output of duration $B$, supported good output and output with insufficient reference support of duration $U$. Assume these intervals are disjoint and exhaust the scoring window. The reference is used only after replay.
+
+\sub{Proposition}
+
+Without further assumptions on the unsupported interval, the true bad duration is partially identified. The possible paired improvement can be wider than the difference of the reported lower bounds.
+
+\mathline{B_a-B_b-U_b\le T_a-T_b\le B_a+U_a-B_b .}
+
+\textbf{Derivation.} For arm $j$ write $T_j=B_j+u_j$ where $0\le u_j\le U_j$. Subtract the equations and insert the endpoint values of both unknown durations. These bounds allow arbitrary dependence. If both arms publish identical poses at the same times and the same quality definition applies, the unknown classifications coincide and the paired difference is zero.
+
+\sub{Sensitivity to assumptions}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.32\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Fraction unsupported judged bad & \bfseries\color{Teal} Mean bad seconds & \bfseries\color{Teal} Increment, seconds \\
+\midrule
+0 & 2.321 & 0 \\
+0.25 & 2.571 & 0.25 \\
+0.5 & 2.821 & 0.5 \\
+0.75 & 3.071 & 0.75 \\
+1 & 3.321 & 1 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+Both arms averaged one unsupported second in the seven-window comparison. The table applies the same hypothetical classification to each. For a recovery experiment the missing ingredient is a pre-initialization failure that can change a subsequent accepted fit.
+
+\chaptertitle{04\quad VERIFICATION}{Opportunity and exposure}
+
+\kicker{Audit unit\quad flight window}
+
+Associate every proposed link with source frame, destination frame, eligible failure, fit ID and acceptance time. Verify that support used for recovery was available at that instant. Integrate the quality masks on the camera clock and compare both arms over the intersection of their scheduled windows.
+
+\sub{Statistical considerations}
+
+When a policy can act only after a specific event, let $O$ mark that opportunity and let $D$ be the paired outcome change. Decompose the overall comparison before assigning credit to the component that acts on those events.
+
+\mathline{E[D]=P(O)E[D\mid O]+P(O^c)E[D\mid O^c].}
+
+This follows by partitioning every realized difference. If the policies are identical outside the opportunity set, the second term vanishes. If their earlier decisions change which opportunities arise, a common pre-action definition is needed before giving the conditional contrast a causal interpretation.
+
+For an audit, preserve the scheduled population, the eligible subset, the actions actually attempted and their outcomes as four distinct counts. Compare first divergence times on shared initial conditions. An attempted intervention that fails to alter the terminal outcome still belongs in the action count. A run with no opportunity contributes to overall performance even though it supplies little information about the component.
+
+\sub{Reproduction}
+
+Run {\small\texttt{python3 evidence/\allowbreak{}verify.py}} to check the nine tables, source identities and windows. Keep reused runs out of independent sample counts. The opportunity survey and the geometry comparison answer different questions. The extra links did not establish earlier accepted initialization, so E7 remains the default.
+
+\chaptertitle{05\quad SOURCES}{Evidence and references}
+
+\sub{slam-abc-vio}
+
+{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+
+\begingroup\small\raggedright
+
+\entry{R1}{\href{https://github.com/ReviveCoding/slam-abc-vio/blob/f34fbffd0870dfcedc27096a5633eb7c1b8a7d24/README.md}{Project documentation}}
+
+\entry{R2}{\href{https://github.com/ReviveCoding/slam-abc-vio/blob/f34fbffd0870dfcedc27096a5633eb7c1b8a7d24/evidence/README.md}{evidence/\allowbreak{}README.md}}
+
+\entry{R3}{\href{https://github.com/ReviveCoding/slam-abc-vio/blob/f34fbffd0870dfcedc27096a5633eb7c1b8a7d24/evidence/restart-seven-flights.csv}{evidence/\allowbreak{}restart-seven-flights.csv}}
+
+\entry{R4}{\href{https://github.com/ReviveCoding/slam-abc-vio/blob/f34fbffd0870dfcedc27096a5633eb7c1b8a7d24/evidence/survey-by-flight.csv}{evidence/\allowbreak{}survey-by-flight.csv}}
+
+\entry{R5}{\href{https://github.com/ReviveCoding/slam-abc-vio/blob/f34fbffd0870dfcedc27096a5633eb7c1b8a7d24/evidence/expansion-isolation.csv}{evidence/\allowbreak{}expansion-isolation.csv}}
+
+\entry{R6}{\href{https://github.com/ReviveCoding/slam-abc-vio/blob/f34fbffd0870dfcedc27096a5633eb7c1b8a7d24/evidence/verify.py}{evidence/\allowbreak{}verify.py}}
+
+\endgroup
+
+\sub{Methods and data}
+
+Multi-sensor odometry [M1] motivates the link between geometry and inertial initialization. Trajectory benchmarking [M2] distinguishes alignment from recovery opportunity. New uncertainty estimates would need flight-level resampling [M3].
+
+\begingroup\small\raggedright
+
+\entry{M1}{\href{https://arxiv.org/abs/1901.03638}{Tong Qin et al. (2019). A General Optimization-based Framework for Local Odometry Estimation with Multiple Sensors. arXiv 1901.03638.}}
+
+\entry{M2}{\href{https://doi.org/10.1109/IROS.2012.6385773}{J. Sturm et al. (2012). A Benchmark for the Evaluation of RGB-D SLAM Systems. IROS. 10.1109/IROS.2012.6385773}}
+
+\entry{M3}{\href{https://doi.org/10.1214/aos/1176344552}{B. Efron (1979). Bootstrap Methods: Another Look at the Jackknife. Annals of Statistics. 10.1214/aos/1176344552}}
+
+\entry{M4}{\href{https://arxiv.org/abs/1705.08500}{Yonatan Geifman, Ran El-Yaniv (2017). Selective Classification for Deep Neural Networks. arXiv 1705.08500.}}
+
+\endgroup
+
+\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+{\small\sffamily\href{https://github.com/ReviveCoding/slam-abc-vio}{ReviveCoding / slam-abc-vio}\par}
+
+\end{document}

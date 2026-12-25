@@ -57,4 +57,6 @@ The input check verifies the seven registered sidecars and cache files by SHA-25
 
 Use a fresh output path for each batch. The runner writes the request ledger before dispatch and keeps incomplete, deferred and failed cases in the denominator. [Runner and scoring](development/README.md) · [Experiment design](development/INTEGRATED_V1.md) · [OpenVINS adapter](development/openvins_adapter/README.md)
 
-[Technical report](TECHNICAL_REPORT.md)
+## Technical report
+
+[PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)
