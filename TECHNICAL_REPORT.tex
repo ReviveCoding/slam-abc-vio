@@ -16,27 +16,33 @@
 \setlength{\tabcolsep}{4.5pt}
 \raggedbottom
 \setlength{\emergencystretch}{3em}
-\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\sub}[1]{\subsection{#1}}
 \newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
-\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+
 \newcommand{\mathline}[1]{\par\begingroup
 \setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
 \colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
 \newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\setcounter{secnumdepth}{1}
+\clubpenalty=7000\widowpenalty=7000\displaywidowpenalty=7000
 \makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.6ex plus -.6ex minus -.1ex}{.7ex}{\raggedright\color{Ink}\LARGE\sffamily\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-1.6ex plus -.2ex}{.2ex}{\raggedright\color{Teal}\large\sffamily\bfseries}}
 \def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize slam-abc-vio}}
 \def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
 \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{research}
 \begin{document}
+
+
 \color{Ink}
 \linespread{1.075}\selectfont
 
 
 \pdfbookmark[0]{When additional stereo links change inertial initialization}{opening}
 
-\kicker{01\quad RESEARCH QUESTION}
+\kicker{RESEARCH QUESTION}
 
 {\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries When additional stereo links change inertial initialization\par}
 
@@ -46,11 +52,11 @@
 
 A pose estimate can improve locally and still arrive too late to affect startup. The EuRoC MAV study follows stereo correspondences from recovery through acceptance of a visual-inertial state, with the MSCKF backend held fixed.
 
-\sub{Main finding}
+\textsf{\bfseries\color{Teal}Principal finding.}\enspace
 
 Only one of the 18 additional links entered a proposed fit, and none supported an accepted initialization. A link-level improvement alone gives limited information about the time for which a usable trajectory is available.
 
-\sub{Opportunity and timing}
+\section{Opportunity and timing}
 
 E7 can initialize from stationarity or from stereo motion and inertial integration. A failed metric link before initialization can trigger a perspective-n-point estimate from past stereo depths and current left-camera bearings. Fresh visual support is required before accepting that estimate. Reference poses enter offline scoring only.
 
@@ -67,11 +73,33 @@ E7 and stereo link recovery & Usable time on the camera clock & Flight windows \
 \bottomrule
 \end{tabular}\par\endgroup
 
-\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/slam-abc-vio/tree/f34fbffd0870dfcedc27096a5633eb7c1b8a7d24}{\texttt{f34fbffd0870}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
 
 \normalsize
 
-\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+
+\section{What stereo recovery can contribute before initialization}
+
+For a calibrated stereo pair with focal length $f$, baseline $b$ and positive disparity $d$, depth is $Z=fb/d$. Differentiation gives $|\partial Z/\partial d|=fb/d^2$. At fixed disparity noise, halving disparity therefore multiplies first-order depth uncertainty by four. A monocular observation that agrees with a very distant triangulated point may provide substantial rotation information but little translation information.
+
+\subsection{From a tracked landmark to a candidate link}
+
+E7 first seeks a rigid link from stereo. The rescue step uses past stereo points $X_j$ and current left-camera pixels $u_j$. For a pose with positive transformed depth, the residual is
+
+\mathline{e_j(R,t)=u_j-\pi(K(RX_j+t)),\qquad (R,t)\in {\rm SO}(3)\times\mathbb R^3 .}
+
+A robust PnP fit uses a consensus set before refining on compatible residuals. With independent random sampling, inlier share $w$ and minimal set size $s$, one draw is clean with probability $w^s$. The probability of at least one clean draw after $m$ attempts is $1-(1-w^s)^m$. A clean draw still needs usable geometry. A near-degenerate configuration can yield an ill-conditioned normal matrix even when the residuals are small.
+
+For local Jacobian $J$ and weight matrix $W$, the linearized information is $J^\top WJ$. In a unit direction $v$ the quadratic form equals $\|W^{1/2}Jv\|^2$. A nearly zero value means that changes in that direction barely affect the weighted image residual. Counting additional matches alone cannot quantify improvement in the weakest direction.
+
+\subsection{Conditions for accepting a metric seed}
+
+If a metric link is unavailable, the candidate can expose a verified relative rotation and clear the metric chain. Local messages carry origin, end and expiration. Moving initialization estimates gyro bias, velocity, gravity direction and accelerometer bias with the specified regularization. The finite sensitivity check compares body-relative predictions at 0.5 and 1 second to the central solution, using position limits of 0.18 and 0.45 m and an angular limit of four degrees.
+
+The next confirmation requires a disjoint quarter-second visual interval ending half a second later. Position and angle discrepancies must be within 0.075 m and two degrees. The filter consumes a confirmed seed only at release. The perturbation screen is deterministic and does not provide a calibrated probability of pose accuracy.
+
+\section{Results for the specified comparison}
 
 \begingroup 
 
@@ -103,7 +131,50 @@ The first fraction conditions on attempts. The second includes nine eligible fai
 
 \endgroup
 
-\chaptertitle{03\quad ANALYSIS}{How many recovered links can enter a fit?}
+
+
+\section{Where the recovered transformations enter the estimator}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.14\dimexpr\linewidth-63pt\relax}>{\raggedright\arraybackslash}p{0.16\dimexpr\linewidth-63pt\relax}>{\raggedright\arraybackslash}p{0.13\dimexpr\linewidth-63pt\relax}>{\raggedright\arraybackslash}p{0.1\dimexpr\linewidth-63pt\relax}>{\raggedright\arraybackslash}p{0.09\dimexpr\linewidth-63pt\relax}>{\raggedright\arraybackslash}p{0.1\dimexpr\linewidth-63pt\relax}>{\raggedright\arraybackslash}p{0.16\dimexpr\linewidth-63pt\relax}>{\raggedright\arraybackslash}p{0.12\dimexpr\linewidth-63pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Flight & \bfseries\color{Teal} Windows & \bfseries\color{Teal} Eligible & \bfseries\color{Teal} PnP & \bfseries\color{Teal} E7 & \bfseries\color{Teal} None & \bfseries\color{Teal} Attempts & \bfseries\color{Teal} Kept \\
+\midrule
+MH 01 & 4 & 0 & 0 & 4 & 0 & 0 & 0 \\
+MH 03 & 2 & 0 & 0 & 2 & 0 & 0 & 0 \\
+MH 04 & 2 & 0 & 0 & 2 & 0 & 0 & 0 \\
+V1 01 & 3 & 0 & 0 & 3 & 0 & 0 & 0 \\
+V1 02 & 1 & 0 & 0 & 1 & 0 & 0 & 0 \\
+V1 03 & 2 & 2 & 1 & 1 & 0 & 72 & 1 \\
+V2 01 & 2 & 0 & 0 & 2 & 0 & 0 & 0 \\
+V2 02 & 2 & 1 & 1 & 1 & 0 & 5 & 3 \\
+V2 03 & 2 & 2 & 2 & 0 & 0 & 16 & 8 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The four columns following flight show total windows, windows with an opportunity, PnP seeds and E7 seeds. None counts windows with no seed. Attempts and kept count individual operations, with kept referring to PnP links in accepted fits. On V1 03, 72 attempts produced 31 PnP links, eight in proposed fits and one in an accepted fit. V2 02 and V2 03 supplied another three and eight accepted-fit links. These 12 links do not represent 12 independent initializations.
+
+Only three of the nine surveyed flights have eligible windows. This concentration explains why a wider inventory can show useful transformations when a short restart comparison shows identical trajectories. The separate pilot inventory also maps 15 requested runs to five distinct trajectory owners. Deduplication by trajectory identity is necessary before making statements about replication.
+
+\subsection{What the blind protocol requires}
+
+Machine Hall 02 and 05 are reserved in the blind protocol. Use continuous camera and reference intervals and compare relative pose over 1, 5, 10 and 20 seconds, retaining the fixed origin-aligned 3, 5 and 10 second anchors. At every horizon the candidate position error must stay within $1.10$ times the comparator plus 0.01 m, and rotation within $1.10$ times the comparator plus 0.25 degrees.
+
+The protocol also limits additional bad or unavailable time to 0.10 seconds and delay in sustained validity to 0.50 seconds. At least one flight must improve sustained startup by 0.50 seconds or common one-second position error by 10\%. When both systems lack a required reference-supported contrast the comparison is unresolved. The development opportunity counts cannot substitute for that test.
+
+\section{Camera time and matched scoring}
+
+The scoring code forms nonnegative observation durations from adjacent timestamps in nanoseconds and scales by $10^{-9}$. The final observation has no successor. Long gaps above 0.09 seconds are excluded from the continuous interval accumulation. A frame average gives every retained timestamp identical mass, whereas a time integral weights each valid interval by its length. An estimator emitting more messages in an easy segment should not obtain more service credit for that reason alone.
+
+For positions $p$ and rotations $R$ write the estimated relative pose over horizon $h$ as $\hat T_t^{-1}\hat T_{t+h}$, with the reference constructed from its own endpoints. The relative error uses
+
+\mathline{E(t,h)=(T_t^{-1}T_{t+h})^{-1}(\hat T_t^{-1}\hat T_{t+h}),\qquad \theta=\arccos\!\left({\operatorname{tr}R_E-1\over2}\right).}
+
+The rotation identity follows from eigenvalues $1,e^{i\theta},e^{-i\theta}$ of a proper three-dimensional rotation. Clip the cosine argument to the numerical interval before taking the inverse cosine. Compute both arms at the same supported endpoints. A trajectory missing an endpoint contributes to unavailable duration even when its relative error cannot be scored. Dropping those times from the service calculation would reward a tracker for failing to publish.
+
+A local message before full initialization has an expiry and a coordinate origin. Connecting two such messages across a cleared metric chain would silently reintroduce a translation scale that was explicitly discarded. The restart comparison therefore preserves the original chain identity along with the timestamps.
+
+\section{How many recovered links can enter a fit?}
 
 Partition the evaluated clock into bad or absent output of duration $B$, supported good output and output with insufficient reference support of duration $U$. Assume these intervals are disjoint and exhaust the scoring window. The reference is used only after replay.
 
@@ -132,33 +203,27 @@ Without further assumptions on the unsupported interval, the true bad duration i
 
 Both arms averaged one unsupported second in the seven-window comparison. The table applies the same hypothetical classification to each. For a recovery experiment the missing ingredient is a pre-initialization failure that can change a subsequent accepted fit.
 
-\chaptertitle{04\quad VERIFICATION}{Opportunity and exposure}
+
+
+\section{Reproducing the comparison}
 
 \kicker{Audit unit\quad flight window}
 
 Associate every proposed link with source frame, destination frame, eligible failure, fit ID and acceptance time. Verify that support used for recovery was available at that instant. Integrate the quality masks on the camera clock and compare both arms over the intersection of their scheduled windows.
 
-\sub{Statistical considerations}
-
-When a policy can act only after a specific event, let $O$ mark that opportunity and let $D$ be the paired outcome change. Decompose the overall comparison before assigning credit to the component that acts on those events.
-
-\mathline{E[D]=P(O)E[D\mid O]+P(O^c)E[D\mid O^c].}
-
-This follows by partitioning every realized difference. If the policies are identical outside the opportunity set, the second term vanishes. If their earlier decisions change which opportunities arise, a common pre-action definition is needed before giving the conditional contrast a causal interpretation.
-
-For an audit, preserve the scheduled population, the eligible subset, the actions actually attempted and their outcomes as four distinct counts. Compare first divergence times on shared initial conditions. An attempted intervention that fails to alter the terminal outcome still belongs in the action count. A run with no opportunity contributes to overall performance even though it supplies little information about the component.
-
 \sub{Reproduction}
 
 Run {\small\texttt{python3 evidence/\allowbreak{}verify.py}} to check the nine tables, source identities and windows. Keep reused runs out of independent sample counts. The opportunity survey and the geometry comparison answer different questions. The extra links did not establish earlier accepted initialization, so E7 remains the default.
 
-\chaptertitle{05\quad SOURCES}{Evidence and references}
 
-\sub{slam-abc-vio}
 
-{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+\section{Study records and references}
+
+\subsection{Source files at the evidence revision}
 
 \begingroup\small\raggedright
+
+
 
 \entry{R1}{\href{https://github.com/ReviveCoding/slam-abc-vio/blob/f34fbffd0870dfcedc27096a5633eb7c1b8a7d24/README.md}{Project documentation}}
 
@@ -172,13 +237,29 @@ Run {\small\texttt{python3 evidence/\allowbreak{}verify.py}} to check the nine t
 
 \entry{R6}{\href{https://github.com/ReviveCoding/slam-abc-vio/blob/f34fbffd0870dfcedc27096a5633eb7c1b8a7d24/evidence/verify.py}{evidence/\allowbreak{}verify.py}}
 
+
+
+\entry{E1}{\href{https://github.com/ReviveCoding/slam-abc-vio/blob/f34fbffd0870dfcedc27096a5633eb7c1b8a7d24/G9_VIO_E8/decision.json}{G9\_\allowbreak{}VIO\_\allowbreak{}E8/\allowbreak{}decision.json}}
+
+\entry{E2}{\href{https://github.com/ReviveCoding/slam-abc-vio/blob/f34fbffd0870dfcedc27096a5633eb7c1b8a7d24/G9_VIO_E8/scoring.py}{G9\_\allowbreak{}VIO\_\allowbreak{}E8/\allowbreak{}scoring.py}}
+
+\entry{E3}{\href{https://github.com/ReviveCoding/slam-abc-vio/blob/f34fbffd0870dfcedc27096a5633eb7c1b8a7d24/evidence/pilot-summary.json}{evidence/\allowbreak{}pilot-summary.json}}
+
 \endgroup
 
-\sub{Methods and data}
+\subsection{Methods and data}
+
+
 
 Multi-sensor odometry [M1] motivates the link between geometry and inertial initialization. Trajectory benchmarking [M2] distinguishes alignment from recovery opportunity. New uncertainty estimates would need flight-level resampling [M3].
 
+
+
+\textsf{\color{Teal}[S1]} The EuRoC flight and sensor definitions establish the experimental units. Timing, seed acceptance and the treatment of unsupported output follow the recorded protocol.
+
 \begingroup\small\raggedright
+
+
 
 \entry{M1}{\href{https://arxiv.org/abs/1901.03638}{Tong Qin et al. (2019). A General Optimization-based Framework for Local Odometry Estimation with Multiple Sensors. arXiv 1901.03638.}}
 
@@ -188,9 +269,15 @@ Multi-sensor odometry [M1] motivates the link between geometry and inertial init
 
 \entry{M4}{\href{https://arxiv.org/abs/1705.08500}{Yonatan Geifman, Ran El-Yaniv (2017). Selective Classification for Deep Neural Networks. arXiv 1705.08500.}}
 
+
+
+\entry{S1}{\href{https://doi.org/10.1177/0278364915620033}{Michael Burri et al. (2016). The EuRoC micro aerial vehicle datasets. International Journal of Robotics Research 35, 1157-1163.}}
+
 \endgroup
 
-\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+\medskip\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+
 
 {\small\sffamily\href{https://github.com/ReviveCoding/slam-abc-vio}{ReviveCoding / slam-abc-vio}\par}
 
