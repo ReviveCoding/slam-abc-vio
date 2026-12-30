@@ -2,6 +2,8 @@
 
 SLAM-ABC VIO evaluates how soon a stereo-inertial estimator can publish a reliable body pose after startup or an in-flight restart. It pairs EuRoC MAV camera and IMU observations on the original camera clock. The primary comparison holds the MSCKF backend fixed and changes only the initializer.
 
+On seven paired EuRoC flights, the default initializer started first in every tested window. Adding fixed PnP recovery left initialization states and trajectories unchanged. In a separate nine-flight survey, recovery supplied an accepted initial pose in four of the 20 windows. [Startup and recovery results](TECHNICAL_REPORT.md)
+
 The default initializer, E7, can start from a stationary interval or estimate motion from stereo correspondences and inertial integration. The recovery policy gets an opportunity when E7 has not initialized and the stereo link lacks shared depths or fails its geometric consensus check. It fits a pose from past stereo depths and current left-camera bearings with perspective-n-point (PnP), then requires fresh visual support before releasing an initial state. Offline reference poses are reserved for scoring.
 
 ## Results
